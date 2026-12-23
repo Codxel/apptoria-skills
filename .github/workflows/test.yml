@@ -1,0 +1,41 @@
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Guard tests
+        shell: bash
+        run: node --test tests/*.test.mjs
+      - name: Install into an empty project (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $project = Join-Path $env:RUNNER_TEMP "my project"
+          New-Item -ItemType Directory $project | Out-Null
+          .\install.ps1 -Project $project
+          .\install.ps1 -Project $project
+      - name: Install into an empty project (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          mkdir "$RUNNER_TEMP/my project"
+          ./install.sh "$RUNNER_TEMP/my project"
+          ./install.sh "$RUNNER_TEMP/my project"
+      - name: Every file arrived
+        shell: bash
+        run: |
+          diff -r skills "$RUNNER_TEMP/my project/.claude/skills"
+          diff -r agents "$RUNNER_TEMP/my project/.claude/agents"

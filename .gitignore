@@ -1,0 +1,6 @@
+.DS_Store
+Thumbs.db
+*.zip
+# What the factory writes if it runs inside this folder
+.apptoria/
+.claude/
